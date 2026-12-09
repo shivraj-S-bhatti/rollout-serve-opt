@@ -21,14 +21,24 @@ class BlockKVCache:
         self.l2_ram_offload = l2_ram_offload and self.l2_capacity_blocks > 0
 
         self._l1: OrderedDict[CacheKey, None] = OrderedDict()
+        self._unpinned_l1: OrderedDict[CacheKey, None] = OrderedDict()
         self._l2: OrderedDict[CacheKey, None] = OrderedDict()
         self._pins: dict[CacheKey, int] = {}
         self.active_uncomputed_blocks: int = 0
         self.peak_l1_blocks: int = 0
+        self.l1_evictions: int = 0
 
     @property
     def pinned_blocks_count(self) -> int:
-        return sum(1 for count in self._pins.values() if count > 0)
+        return len(self._pins)
+
+    @property
+    def reserved_hbm_utilization(self) -> float:
+        """Fraction of L1 HBM occupied by active pinned or uncomputed blocks."""
+        return min(
+            1.0,
+            (self.pinned_blocks_count + self.active_uncomputed_blocks) / self.l1_capacity_blocks,
+        )
 
     def _scope_keys(
         self, tenant_id: str, model_revision: str, block_hashes: list[str]
@@ -89,13 +99,14 @@ class BlockKVCache:
         self.active_uncomputed_blocks = max(0, self.active_uncomputed_blocks - num_blocks)
 
     def _evict_one_unpinned_l1(self) -> bool:
-        for candidate in self._l1:
-            if self._pins.get(candidate, 0) == 0:
-                self._l1.pop(candidate)
-                if self.l2_ram_offload:
-                    self._insert_l2(candidate)
-                return True
-        return False
+        if not self._unpinned_l1:
+            return False
+        candidate, _ = self._unpinned_l1.popitem(last=False)
+        self._l1.pop(candidate, None)
+        self.l1_evictions += 1
+        if self.l2_ram_offload:
+            self._insert_l2(candidate)
+        return True
 
     def _insert_l2(self, key: CacheKey) -> None:
         if not self.l2_ram_offload or self.l2_capacity_blocks <= 0:
@@ -117,6 +128,7 @@ class BlockKVCache:
         for key in self._scope_keys(tenant_id, model_revision, block_hashes):
             if key in self._l1:
                 self._l1.move_to_end(key)
+                self._unpinned_l1.pop(key, None)
             else:
                 if key in self._l2:
                     self._l2.pop(key)
@@ -135,7 +147,11 @@ class BlockKVCache:
             cnt = self._pins.get(key, 0)
             if cnt <= 1:
                 self._pins.pop(key, None)
+                if key in self._l1:
+                    self._l1.move_to_end(key)
+                    self._unpinned_l1.pop(key, None)
+                    self._unpinned_l1[key] = None
             else:
                 self._pins[key] = cnt - 1
-            if key in self._l1:
-                self._l1.move_to_end(key)
+                if key in self._l1:
+                    self._l1.move_to_end(key)

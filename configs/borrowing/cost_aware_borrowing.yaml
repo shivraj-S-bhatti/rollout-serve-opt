@@ -1,0 +1,39 @@
+name: cost_aware_borrowing
+description: Queue+ITL+interference-triggered borrowing gated by eligibility, lender headroom, and cold-cache cost-benefit
+mode: workload_shaped
+routing_policy: prefix_aware
+num_gpus: 8
+prefill_gpus: 0
+decode_gpus: 0
+pool_allocation:
+  interactive: 4
+  deferrable: 4
+pool_workload_map:
+  short_chat: interactive
+  tool_agent: interactive
+  reasoning_heavy: interactive
+  rl_group_rollouts: interactive
+  batch_docs: deferrable
+pool_regions:
+  interactive: eu-west
+  deferrable: eu-west
+pool_model_revisions:
+  interactive: [model_r1]
+  deferrable: [model_r1]
+borrowing_policy: cost_aware
+borrow_targets:
+  interactive: [deferrable]
+borrow_queue_threshold_ms: 150.0
+borrow_itl_pressure_ratio: 0.60
+borrow_min_savings_ms: 60.0
+lender_max_queue_ms: 40.0
+lender_max_waiting_reqs: 0
+lender_max_seq_util: 0.65
+lender_max_hbm_util: 0.75
+lender_max_itl_ratio: 0.50
+max_num_seqs: 64
+max_num_batched_tokens: 4096
+chunked_prefill_tokens: 2048
+prefix_caching: true
+l2_ram_offload: true
+prefix_weight: 0.65

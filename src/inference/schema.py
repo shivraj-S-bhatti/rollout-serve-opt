@@ -21,8 +21,13 @@ class TraceRequest(BaseModel):
     session_id: str
     tenant_id: str = "tenant_default"
     model_revision: str = "model_r1"
+    region: str = "default"
     group_id: str | None = None
     turn_idx: int = Field(default=0, ge=0)
+    user_turn_id: str | None = None
+    call_idx: int = Field(default=0, ge=0)
+    parent_request_id: str | None = None
+    is_retry_of: str | None = None
     workload_class: WorkloadClass
     arrival_ms: float = Field(ge=0.0)
     t_pause_ms: float = Field(default=0.0, ge=0.0)
@@ -31,6 +36,7 @@ class TraceRequest(BaseModel):
     prefix_block_hashes: list[str] = Field(default_factory=list)
     ttft_sla_ms: float = Field(gt=0.0)
     itl_sla_ms: float = Field(gt=0.0)
+    turn_deadline_ms: float | None = Field(default=None, gt=0.0)
     task_ok: bool = True
 
 
@@ -88,6 +94,20 @@ class TopologyConfig(BaseModel):
     prefill_gpus: int = Field(default=0, ge=0)
     decode_gpus: int = Field(default=0, ge=0)
     pool_allocation: dict[str, int] = Field(default_factory=dict)
+    pool_workload_map: dict[str, str] = Field(default_factory=dict)
+    pool_regions: dict[str, str] = Field(default_factory=dict)
+    pool_model_revisions: dict[str, list[str]] = Field(default_factory=dict)
+    pool_allowed_tenants: dict[str, list[str]] = Field(default_factory=dict)
+    borrowing_policy: Literal["none", "naive_overflow", "cost_aware"] = "none"
+    borrow_targets: dict[str, list[str]] = Field(default_factory=dict)
+    borrow_queue_threshold_ms: float = Field(default=250.0, ge=0.0)
+    borrow_itl_pressure_ratio: float = Field(default=0.70, ge=0.0, le=2.0)
+    borrow_min_savings_ms: float = Field(default=75.0, ge=0.0)
+    lender_max_queue_ms: float = Field(default=150.0, ge=0.0)
+    lender_max_waiting_reqs: int = Field(default=1, ge=0)
+    lender_max_seq_util: float = Field(default=0.65, ge=0.0, le=1.0)
+    lender_max_hbm_util: float = Field(default=0.75, ge=0.0, le=1.0)
+    lender_max_itl_ratio: float = Field(default=0.75, ge=0.0, le=2.0)
     max_num_seqs: int = Field(default=64, gt=0)
     max_num_batched_tokens: int = Field(default=4096, gt=0)
     chunked_prefill_tokens: int = Field(default=2048, ge=0)
@@ -154,3 +174,69 @@ class GuardrailReport(BaseModel):
     max_logprob_abs_diff: float
     greedy_determinism_rate: float
     failure_reasons: list[str] = Field(default_factory=list)
+
+
+class TurnMetrics(BaseModel):
+    """User-turn-level capacity metrics charged over a common allocated fleet window."""
+
+    total_user_turns: int
+    on_time_valid_turns: int
+    late_turns: int
+    failed_turns: int
+    rejected_turns: int
+    retried_calls: int = 0
+    common_window_s: float
+    allocated_gpu_hours: float
+    valid_turns_per_allocated_gpu_hr: float
+    p50_turn_latency_ms: float
+    p95_turn_latency_ms: float
+    p99_turn_latency_ms: float
+    avg_calls_per_turn: float
+    request_vs_turn_inflation_ratio: float
+
+
+class BorrowingMetrics(BaseModel):
+    """Cross-pool borrowing decisions, guardrail blocks, and cache impact."""
+
+    borrowing_policy: str
+    borrow_attempts: int = 0
+    borrowed_requests: int = 0
+    blocked_by_eligibility: int = 0
+    blocked_by_headroom: int = 0
+    blocked_by_cold_cache: int = 0
+    borrowed_l1_hit_rate: float = 0.0
+    home_l1_hit_rate: float = 0.0
+
+
+class PoolMetrics(BaseModel):
+    """Per-pool queue depth, utilization, and latency summary."""
+
+    pool_name: str
+    num_gpus: int
+    requests_served: int
+    borrowed_in_requests: int
+    peak_waiting_prefill: int
+    p99_ttft_ms: float
+    mean_busy_fraction: float
+
+
+class TimelinePoint(BaseModel):
+    """Fleet state snapshot for queue/occupancy/cache-churn visualization."""
+
+    time_ms: float
+    pool_waiting_reqs: dict[str, int]
+    pool_active_reqs: dict[str, int]
+    pool_busy_gpus: dict[str, int]
+    cumulative_borrows: int
+    cumulative_evictions: int
+    active_tool_pauses: int
+
+
+class DetailedSimResult(BaseModel):
+    """Full simulation output combining legacy request metrics with turn, borrowing, and timeline data."""
+
+    metrics: SimMetrics
+    turn_metrics: TurnMetrics
+    borrowing: BorrowingMetrics
+    per_pool: dict[str, PoolMetrics]
+    timeline: list[TimelinePoint] = Field(default_factory=list)

@@ -1,0 +1,30 @@
+name: fixed_pools
+description: Fixed 4+4 interactive/deferrable pools with prefix-aware routing and no cross-pool borrowing
+mode: workload_shaped
+routing_policy: prefix_aware
+num_gpus: 8
+prefill_gpus: 0
+decode_gpus: 0
+pool_allocation:
+  interactive: 4
+  deferrable: 4
+pool_workload_map:
+  short_chat: interactive
+  tool_agent: interactive
+  reasoning_heavy: interactive
+  rl_group_rollouts: interactive
+  batch_docs: deferrable
+pool_regions:
+  interactive: eu-west
+  deferrable: eu-west
+pool_model_revisions:
+  interactive: [model_r1]
+  deferrable: [model_r1]
+borrowing_policy: none
+borrow_targets: {}
+max_num_seqs: 64
+max_num_batched_tokens: 4096
+chunked_prefill_tokens: 2048
+prefix_caching: true
+l2_ram_offload: true
+prefix_weight: 0.65

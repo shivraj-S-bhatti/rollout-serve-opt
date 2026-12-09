@@ -1,8 +1,30 @@
-# `rollout-serve-opt`
+# GPU Inference Capacity Benchmark
 
-**Workload-calibrated LLM inference & RL rollout topology optimizer** — measure trace shapes first (prefix trees, ISL/OSL skew, inter-turn verifier/tool dwell time `t_pause_ms`), fit hardware step-latency coefficients via Non-Negative Least Squares (`scipy.optimize.nnls`), sweep serving topologies across the SLA-constrained `goodput_tokens_per_gpu_hr` Pareto frontier, and gate candidate optimizations behind zero-score completeness, logprob-KL drift, and greedy batch-invariance guardrails (`vLLM`, `SGLang`, `llm-d`, `NVIDIA Dynamo`, `batch_invariant_ops`-aligned).
+`rollout-serve-opt` replays the same LLM workload across serving configurations to show how routing, batching, KV caching, and prefill/decode placement affect latency and useful work per GPU-hour. Workloads include interactive chat, tool-using agents, and RL rollouts.
 
-> **Provenance Notice:** The built-in hardware profiles under `configs/hardware/` are tagged `analytical_prior_uncalibrated`. Use `rollout-serve-opt calibrate` on live `SGLang` / `vLLM` step telemetry (`AIPerf` replay) before citing absolute production numbers.
+## First result
+
+In a **120-request synthetic H100/NVLink sweep**, the configuration with prefix-aware routing, caching, and chunked prefill recorded **868.20 ms** p99 time to first token versus **1,004.75 ms** for round robin. SLA-qualified output was **364,617** versus **365,919 tokens per GPU-hour**, respectively. The comparison changes batching and caching settings together with routing. [Raw H100 sweep](reports/sweep_nvlink.json)
+
+The checked-in hardware profiles use analytical estimates. The next milestone is a repeatable live-engine baseline with a held-out replay. The [Ethernet sweep](reports/sweep_eth.json) and [technical specification](docs/SPEC.md) document other modeled tradeoffs and the assumptions behind them.
+
+## Reproduce the H100 sweep
+
+This runs on a CPU with Python 3.11 or newer. Run from the repository root in a virtual environment.
+
+```sh
+python -m pip install -e '.[dev]'
+rollout-serve-opt generate-traces --workload all --count 120 --seed 42 --out .artifacts/repro
+rollout-serve-opt sweep \
+  --trace .artifacts/repro/mixed_agentic.jsonl \
+  --hardware configs/hardware/h100_8x_nvlink.yaml \
+  --topologies configs/topologies \
+  --out .artifacts/repro/sweep_nvlink.json
+cmp reports/sweep_nvlink.json .artifacts/repro/sweep_nvlink.json
+python -m pytest -q
+```
+
+The `all` workload option derives a seed for each workload. Keep it for an exact replay of the committed report.
 
 ---
 
@@ -66,31 +88,18 @@
 
 ---
 
-## Quickstart & Live GPU Calibration Track
+## Live GPU calibration and output checks
 
 ```bash
-# Run verification suite
-PYTHONPATH=src python3 -m pytest tests/python -v
-
-# Generate synthetic workload traces
-PYTHONPATH=src python3 -m inference.cli generate-traces --workload all --count 120 --seed 42 --out .artifacts/traces
-
-# Sweep candidate serving topologies
-PYTHONPATH=src python3 -m inference.cli sweep \
-  --trace .artifacts/traces/mixed_agentic.jsonl \
-  --hardware configs/hardware/h100_8x_nvlink.yaml \
-  --topologies configs/topologies \
-  --out reports/sweep_nvlink.json
-
 # Fit real hardware coefficients from live SGLang / vLLM step observations (AIPerf replay)
-PYTHONPATH=src python3 -m inference.cli calibrate \
+rollout-serve-opt calibrate \
   --observations path/to/step_spans.jsonl \
   --hardware-template configs/hardware/h100_8x_nvlink.yaml \
   --hardware-out configs/hardware/h100_calibrated.yaml \
   --source-label sglang_h100_live_nnls
 
 # Gate candidate configuration with Zero-Score + logprob-KL + batch-invariance checks
-PYTHONPATH=src python3 -m inference.cli guardrail \
+rollout-serve-opt guardrail \
   --baseline path/to/baseline_eval.jsonl \
   --candidate path/to/candidate_eval.jsonl
 ```
