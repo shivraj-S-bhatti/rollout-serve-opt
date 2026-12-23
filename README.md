@@ -2,11 +2,11 @@
 
 `rollout-serve-opt` replays the same LLM workload across serving configurations to show how routing, batching, KV caching, and prefill/decode placement affect latency and useful work per GPU-hour. Workloads include interactive chat, tool-using agents, and RL rollouts.
 
-## First result
+## Can routing absorb a peak without adding GPUs?
 
-In a **120-request synthetic H100/NVLink sweep**, the configuration with prefix-aware routing, caching, and chunked prefill recorded **868.20 ms** p99 time to first token versus **1,004.75 ms** for round robin. SLA-qualified output was **364,617** versus **365,919 tokens per GPU-hour**, respectively. The comparison changes batching and caching settings together with routing. [Raw H100 sweep](reports/sweep_nvlink.json)
+On a [held-out agent trace mixed with background jobs](docs/UPSTREAM_COMPARISON.md), fixed pools completed **14/44** turns on time, a shared pool **36/44**, and cost-aware borrowing **37/44**. When both pools were busy, fixed pools beat borrowing **121/152 to 56/152**. These are CPU simulations with analytical GPU timings. The trace measures deadlines only.
 
-The checked-in hardware profiles use analytical estimates. The next milestone is a repeatable live-engine baseline with a held-out replay. The [Ethernet sweep](reports/sweep_eth.json) and [technical specification](docs/SPEC.md) document other modeled tradeoffs and the assumptions behind them.
+[Read the OUTSCALE pilot proposal](docs/OUTSCALE_PILOT.md) for the evidence, resource budget and conditions for testing two live replicas. [Inspect the four synthetic regimes](reports/turn_capacity_h100.json) or reproduce them after installation with the commands below.
 
 ## Reproduce the H100 sweep
 
@@ -21,6 +21,9 @@ rollout-serve-opt sweep \
   --topologies configs/topologies \
   --out .artifacts/repro/sweep_nvlink.json
 cmp reports/sweep_nvlink.json .artifacts/repro/sweep_nvlink.json
+rollout-serve-opt turn-experiment --regime all --seed 42 --topologies configs/borrowing \
+  --out .artifacts/repro/turn_capacity_h100.json
+cmp reports/turn_capacity_h100.json .artifacts/repro/turn_capacity_h100.json
 python -m pytest -q
 ```
 
@@ -91,7 +94,7 @@ The `all` workload option derives a seed for each workload. Keep it for an exact
 ## Live GPU calibration and output checks
 
 ```bash
-# Fit real hardware coefficients from live SGLang / vLLM step observations (AIPerf replay)
+# Fit real hardware coefficients from instrumented worker steps during replay. Match the template to the actual hardware.
 rollout-serve-opt calibrate \
   --observations path/to/step_spans.jsonl \
   --hardware-template configs/hardware/h100_8x_nvlink.yaml \

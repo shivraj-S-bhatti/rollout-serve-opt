@@ -98,13 +98,14 @@ Implemented and unit-tested in `src/inference/upstream_adapters.py` (`tests/pyth
 
 ---
 
-## 4. Exact Reproduction Commands
+## 4. Reproduce the public replay
+
+Follow the [README](../README.md) installation steps. Place the two compressed files from the [Harvard dataset](https://huggingface.co/datasets/harvardMadsys/freeinference_agentic_trace) release named above in `.artifacts/harvard_public/`, retaining their date-based filenames. From the repository root run
 
 ```sh
-cd /Users/apple/Projects/rollout-serve-opt
-python3 -m pytest -v                                         # 35/35 passed
-PYTHONPATH=src python3 scripts/run_harvard_upstream_eval.py  # Burst 1 + Held-Out Burst 2 + OOM + BLIS/AIPerf exports
-# Verify both committed baseline sweeps remain byte-for-byte identical:
-cmp reports/sweep_nvlink.json .artifacts/repro_final/sweep_nvlink.json
-cmp reports/sweep_eth.json .artifacts/repro_final/sweep_eth.json
+python -m pip install zstandard
+PYTHONPATH=src python -m pytest -q
+PYTHONPATH=src python scripts/run_harvard_upstream_eval.py
 ```
+
+Inspect `.artifacts/upstream_eval/harvard_upstream_eval.json` for input hashes and outcomes. The script exports adapter inputs. Running an external engine is a separate step.

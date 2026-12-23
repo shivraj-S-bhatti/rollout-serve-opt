@@ -1,6 +1,6 @@
-# Live GPU Calibration Handoff Spec (For Any GPU Agent)
+# Live GPU calibration contract
 
-**Purpose:** Let any agent running a real GPU box (RunPod, Modal, Lambda, AWS, OUTSCALE, or local) capture a **10–15 minute, zero-content calibration bundle** that plugs directly into `rollout-serve-opt` (`src/inference/calibration.py`) to close the `<10%` sim-vs-real error gate.
+The [pilot](OUTSCALE_PILOT.md) budgets setup, repeats and profiling separately. The two bursts below are a short capture within that window. Use synthetic request IDs and sanitized launch flags. Record exact image, driver, model and tokenizer revisions.
 
 **Privacy / safety:** Never record prompt text, responses, user IDs, or secrets. Capture **hardware metadata, step/request timestamps, and token counts only**.
 
@@ -80,10 +80,10 @@ Matches `StepObservation` in `src/inference/calibration.py` exactly (one JSON ob
 - `prefill_tokens`: new non-cached prompt tokens processed in this step.
 - `attn_quad_work`: `sum(p_i * c_i) / 1e6` over prefill sequences in the step (`p_i` = new tokens, `c_i` = total context length including cached prefix).
 - `decode_tokens`: number of sequences generating 1 decode token in this step.
-- `kv_read_gb`: total KV cache bytes read during the step in GB (`sum(context_tokens_i) * kv_gb_per_token`).
+- `kv_read_gb`: modeled decode-only KV volume in GB, summed over active decode sequences (`sum(context_tokens_i) * kv_gb_per_token`).
 - `observed_step_ms`: wall-clock duration of the GPU forward step in ms.
 
-*Fallback (Tier B — if engine build makes step hooks awkward):* Omit File 2 and still deliver Files 1, 3, and 4 with high-resolution per-request `ttft_ms` and per-token `itl_ms` arrays across varying prompt lengths (256, 1k, 4k, 16k) and concurrencies (1, 4, 16, 32). We can fit the same 5 coefficients from Tier B with a secondary script.
+*Fallback (Tier B — if engine build makes step hooks awkward):* Omit File 2 and still deliver Files 1, 3, and 4 with high-resolution per-request `ttft_ms` and per-token `itl_ms` arrays across varying prompt lengths (256, 1k, 4k, 16k) and concurrencies (1, 4, 16, 32). Use these for request-level validation only. They do not identify the five step coefficients.
 
 ### File 3 & File 4 · `request_outcomes_burst_a.jsonl` & `request_outcomes_burst_b_heldout.jsonl` (Required)
 One JSON line per completed or rejected request (timing & counts only, zero prompt text):
@@ -106,12 +106,12 @@ One JSON line per completed or rejected request (timing & counts only, zero prom
 
 ---
 
-## 4. What Opus (`claude-ssb`) Can Build Locally Ahead of Time
+## 4. Planned tooling
 
-To make execution on the GPU box a single command, Opus (or any agent picking up `INF-D` Part 1) can package:
+These scripts are proposed and still need implementation.
 1. `scripts/capture_gpu_calibration.py` (stdlib + `httpx`/`aiohttp`, zero exotic deps):
    - Queries `/v1/models` and optional `/metrics` on `http://localhost:8000` (works against both `vLLM` and `SGLang`).
-   - Runs Warmup → Burst A → Burst B from any Mooncake JSONL or built-in calibration sweep (with `--max-ctx` auto-scaling so it never OOMs on smaller GPUs).
+   - Runs Warmup → Burst A → Burst B from any Mooncake JSONL or built-in calibration sweep (with `--max-ctx` auto-scaling and explicit rejection accounting).
    - Emits `env_manifest.json` + `request_outcomes_burst_{a,b_heldout}.jsonl` automatically.
 2. `scripts/vllm_step_logger.py` (optional lightweight hook / log parser for Tier A `step_observations_burst_a.jsonl`).
 3. `scripts/verify_calibration_bundle.py`: consumes the returned 4-file bundle, runs `fit_latency_coeffs`, replays Burst B in `InferenceSimulator`, and prints the sim-vs-real `%` error table (`PASS <10%` vs `FAIL`).
@@ -120,6 +120,6 @@ To make execution on the GPU box a single command, Opus (or any agent picking up
 
 ## 5. Acceptance Gate (When the Bundle Comes Back)
 
-- `fit_latency_coeffs()` fits cleanly with `R^2 >= 0.90` on Burst A step timings (or Tier B proxy fit).
-- **Held-out Burst B** simulation matches live GPU measurements within **`<= 10%` median error** on `p50/p95 TTFT` and `throughput` (or documents the exact residual bias if >10% so we fix the physics, never fudge it).
+- `fit_latency_coeffs()` fits cleanly with `R^2 >= 0.90` on Burst A step timings (in-sample diagnostic only).
+- **Held-out Burst B** simulation matches live GPU measurements within **`<= 10%` median error** across test cells separately for each of `p50/p95 TTFT` and `throughput` (or documents the exact residual bias if >10% so we fix the physics, never fudge it).
 - Calibrated `HardwareProfile` JSON committed under `configs/hardware/` with `calibration_source = "nnls_live_<gpu>_<date>"`.
