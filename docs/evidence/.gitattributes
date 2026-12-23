@@ -1,0 +1,4 @@
+Fleet-control.pdf binary
+# Preserve the original experiment records and CSV writer line endings.
+*/design.md -text
+*.csv -text whitespace=cr-at-eol

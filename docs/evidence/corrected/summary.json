@@ -1,0 +1,110 @@
+{
+  "fit": {
+    "alpha_0_ms": 24.289945,
+    "alpha_prefill_ms_per_tok": 0.092272,
+    "alpha_attn_quad_ms": 7.954496,
+    "alpha_decode_ms_per_tok": 0.282471,
+    "alpha_kv_ms_per_gb": 9.143154,
+    "calibration_source": "l4_qwen3b_eager_screen"
+  },
+  "train_stats": {
+    "num_observations": 64.0,
+    "mae_ms": 3.2023,
+    "mape_pct": 3.8839,
+    "p95_abs_err_ms": 7.9351,
+    "r2": 0.997617
+  },
+  "heldout_median_ape": 3.2938695912044333,
+  "constant_median_ape": 55.46893136812543,
+  "excluded_blocks": [],
+  "cells": [
+    {
+      "phase": "fit",
+      "p": 0,
+      "n": 6,
+      "step": 31.100683500000002,
+      "gap": 31.10134,
+      "above": 0,
+      "paired": 0.0,
+      "fitted": 30.9421091048535
+    },
+    {
+      "phase": "fit",
+      "p": 512,
+      "n": 6,
+      "step": 77.6047695,
+      "gap": 77.876998,
+      "above": 6,
+      "paired": 46.234625,
+      "fitted": 80.2705965042775
+    },
+    {
+      "phase": "fit",
+      "p": 1024,
+      "n": 6,
+      "step": 135.4339535,
+      "gap": 135.7244835,
+      "above": 6,
+      "paired": 104.0956355,
+      "fitted": 133.7695307025495
+    },
+    {
+      "phase": "fit",
+      "p": 2048,
+      "n": 6,
+      "step": 251.8952685,
+      "gap": 252.2715045,
+      "above": 6,
+      "paired": 220.164737,
+      "fitted": 253.27873949563752
+    },
+    {
+      "phase": "holdout",
+      "p": 0,
+      "n": 4,
+      "step": 30.288546,
+      "gap": 30.289202,
+      "above": 0,
+      "paired": 0.0,
+      "fitted": 28.18096905242675
+    },
+    {
+      "phase": "holdout",
+      "p": 512,
+      "n": 4,
+      "step": 75.03780950000001,
+      "gap": 75.3277825,
+      "above": 4,
+      "paired": 44.7726765,
+      "fitted": 77.50945645185075
+    },
+    {
+      "phase": "holdout",
+      "p": 1024,
+      "n": 4,
+      "step": 134.28348,
+      "gap": 134.5977295,
+      "above": 4,
+      "paired": 103.994934,
+      "fitted": 131.00839065012275
+    },
+    {
+      "phase": "holdout",
+      "p": 2048,
+      "n": 4,
+      "step": 252.10202800000002,
+      "gap": 252.43361,
+      "above": 4,
+      "paired": 221.836895,
+      "fitted": 250.51759944321077
+    }
+  ],
+  "posthoc_lookup_median_ape": 2.6814660648746402,
+  "errors_by_length": {
+    "0": 6.95821146721616,
+    "512": 3.2938695912044333,
+    "1024": 2.400637773606944,
+    "2048": 1.6793036988094059
+  },
+  "median_prediction_error_ms": -1.2639491487252439
+}

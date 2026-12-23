@@ -1,0 +1,5 @@
+fb6ea63b08e8d0c9e6946957a162d5a15ab2d2c8c0ec6ef7f605e4ca04fef5d3 design.md
+d0f90cd5246103b76de488814bd895329540f7da4e5cb061eeb761bbdea7a75f worker.py
+399e79aa7c1f1cb80661e38108c03b9dda0f19cfbb8b383cd5824b6c6c7687da launch.py
+PASS 84 scheduled trials
+PASS all incumbent schedule and occupancy invariants

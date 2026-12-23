@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396">
+<rect width="960" height="396" fill="#f5f7fb"/>
+<text x="26" y="43" font-family="Arial,sans-serif" font-weight="700" font-size="26" fill="#132339">Measured  /  Median step time with four active decoders</text>
+<text x="26" y="90" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#516176">4,096 context  /  six repeats per size</text>
+<text x="26" y="140" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">0 tok</text>
+<rect x="139" y="123" width="26.08" height="19" fill="#087965"/>
+<text x="371" y="140" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">31.10 ms</text>
+<text x="26" y="194" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">512 tok</text>
+<rect x="139" y="177" width="65.07" height="19" fill="#087965"/>
+<text x="371" y="194" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">77.60 ms</text>
+<text x="26" y="248" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">1,024 tok</text>
+<rect x="139" y="231" width="113.56" height="19" fill="#087965"/>
+<text x="371" y="248" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">135.43 ms</text>
+<text x="26" y="302" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">2,048 tok</text>
+<rect x="139" y="285" width="211.20" height="19" fill="#087965"/>
+<text x="371" y="302" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">251.90 ms</text>
+<text x="494" y="90" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#516176">2,048 context  /  four repeats per size</text>
+<text x="494" y="140" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">0 tok</text>
+<rect x="607" y="123" width="25.40" height="19" fill="#087965"/>
+<text x="839" y="140" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">30.29 ms</text>
+<text x="494" y="194" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">512 tok</text>
+<rect x="607" y="177" width="62.92" height="19" fill="#087965"/>
+<text x="839" y="194" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">75.04 ms</text>
+<text x="494" y="248" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">1,024 tok</text>
+<rect x="607" y="231" width="112.59" height="19" fill="#087965"/>
+<text x="839" y="248" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">134.28 ms</text>
+<text x="494" y="302" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">2,048 tok</text>
+<rect x="607" y="285" width="211.38" height="19" fill="#087965"/>
+<text x="839" y="302" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#087965">252.10 ms</text>
+<text x="26" y="363" font-family="Arial,sans-serif" font-weight="400" font-size="17" fill="#516176">Rows show incoming prompt length. Same 0–260 ms scale on both sides. One L4, eager execution.</text>
+</svg>

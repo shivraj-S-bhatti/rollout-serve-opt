@@ -2,6 +2,10 @@
 
 `rollout-serve-opt` replays the same LLM workload across serving configurations to show how routing, batching, KV caching, and prefill/decode placement affect latency and useful work per GPU-hour. Workloads include interactive chat, tool-using agents, and RL rollouts.
 
+**[Who should run the next thousand jobs?](docs/COMPUTE.md)** Start with the illustrated proposal for companies combining owned GPUs, rentals, managed APIs and employee AI tools. The simulator tests the self-hosted part of that decision.
+
+[Field manual and replay lab](docs/evidence/README.md) · [Single-L4 measurements](docs/evidence/corrected/NOTES.md) · [Two-replica pilot](docs/OUTSCALE_PILOT.md)
+
 ## Can routing absorb a peak without adding GPUs?
 
 On a [held-out agent trace mixed with background jobs](docs/UPSTREAM_COMPARISON.md), fixed pools completed **14/44** turns on time, a shared pool **36/44**, and cost-aware borrowing **37/44**. When both pools were busy, fixed pools beat borrowing **121/152 to 56/152**. These are CPU simulations with analytical GPU timings. The trace measures deadlines only.

@@ -1,0 +1,31 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 960 396">
+<rect width="960" height="396" fill="#f5f7fb"/>
+<text x="26" y="43" font-family="Arial,sans-serif" font-weight="700" font-size="26" fill="#132339">Simulated  /  Share of work completed on time</text>
+<text x="26" y="90" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#516176">32 agent turns + 12 light documents</text>
+<text x="26" y="140" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Fixed</text>
+<rect x="139" y="123" width="69.36" height="19" fill="#244bd1"/>
+<text x="371" y="140" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">14 / 44</text>
+<text x="26" y="194" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Shared</text>
+<rect x="139" y="177" width="178.36" height="19" fill="#244bd1"/>
+<text x="371" y="194" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">36 / 44</text>
+<text x="26" y="248" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Borrow</text>
+<rect x="139" y="231" width="183.32" height="19" fill="#244bd1"/>
+<text x="371" y="248" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">37 / 44</text>
+<text x="26" y="302" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Overflow</text>
+<rect x="139" y="285" width="158.55" height="19" fill="#244bd1"/>
+<text x="371" y="302" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">32 / 44</text>
+<text x="494" y="90" font-family="Arial,sans-serif" font-weight="700" font-size="19" fill="#516176">32 agent turns + 120 heavy documents</text>
+<text x="494" y="140" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Fixed</text>
+<rect x="607" y="123" width="173.54" height="19" fill="#244bd1"/>
+<text x="839" y="140" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">121 / 152</text>
+<text x="494" y="194" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Shared</text>
+<rect x="607" y="177" width="84.62" height="19" fill="#244bd1"/>
+<text x="839" y="194" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">59 / 152</text>
+<text x="494" y="248" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Borrow</text>
+<rect x="607" y="231" width="80.32" height="19" fill="#244bd1"/>
+<text x="839" y="248" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">56 / 152</text>
+<text x="494" y="302" font-family="Arial,sans-serif" font-weight="400" font-size="18" fill="#132339">Overflow</text>
+<rect x="607" y="285" width="45.89" height="19" fill="#244bd1"/>
+<text x="839" y="302" font-family="Arial,sans-serif" font-weight="700" font-size="18" fill="#244bd1">32 / 152</text>
+<text x="26" y="363" font-family="Arial,sans-serif" font-weight="400" font-size="17" fill="#516176">Each bar uses its own workload total. Both the number and size of document requests change.</text>
+</svg>
